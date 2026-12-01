@@ -8,6 +8,10 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    # antd 6.7.2 使用 ~2.1.2。等 antd 支持 2.2.0 后再同步升级，确保 Studio 首屏共用样式缓存。
+    ignore:
+      - dependency-name: "@ant-design/cssinjs"
+        versions: ["2.2.0"]
     groups:
       npm-minor-patch:
         patterns:
