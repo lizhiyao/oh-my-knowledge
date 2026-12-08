@@ -160,7 +160,7 @@ CLI 的更新提醒跟随已安装版本所在的 channel：预发布检查 `nex
 
 ## 发布说明
 
-发布说明由 GitHub 根据已合并的 PR 自动生成（没有需要单独维护的 `CHANGELOG.md`）。为了让 BREAKING／迁移提示清晰浮现，在 PR 标题前加上相应标签 —— 例如 `feat(judge)!: BREAKING-COMPARABILITY ...` —— 并把迁移步骤写进 PR 描述。`.github/workflows/publish.yml` 里的 `softprops/action-gh-release` 步骤以 `generate_release_notes: true` 运行，用两个标签之间的 PR 列表生成 GitHub Release 正文。
+发布说明由 GitHub 根据已合并的 PR 自动生成（没有需要单独维护的 `CHANGELOG.md`）。为了让 BREAKING／迁移提示清晰浮现，在 PR 标题前加上相应标签 —— 例如 `feat(judge)!: BREAKING-COMPARABILITY ...` —— 并把迁移步骤写进 PR 描述。标签还没有发布说明时，`.github/workflows/publish.yml` 用两个标签之间合入的 PR 生成正文。重跑 Release job 会保留已有正文，包括维护者补充的迁移步骤。
 
 publish.yml 跑完后，请到 `https://github.com/lizhiyao/oh-my-knowledge/releases/tag/vX.Y.Z` **审阅自动生成的 GitHub Release 说明**。自动生成的内容只列出 PR 标题 —— 如果其中任何 PR 打了 `BREAKING-*` 标签，就要手工把该 PR 描述里的迁移步骤提到发布说明中：
 
