@@ -100,11 +100,14 @@ describe('npm 发布供应链', () => {
     }
     const steps = workflow.jobs?.github_release?.steps ?? [];
     const verification = steps.find(step => step.name === 'Verify release assets');
+    const notes = steps.find(step => step.id === 'notes');
     const publication = steps.find(step => step.name === 'Create GitHub Release');
     assert.ok(verification);
     assert.ok(verification.run?.includes('scripts/release/package.mjs verify'));
     assert.equal(verification.id, 'package');
     assert.ok(steps.indexOf(verification) < steps.indexOf(publication!));
+    assert.ok(notes?.run && steps.indexOf(notes) < steps.indexOf(publication!));
+    assert.equal(publication?.with?.generate_release_notes, "${{ steps.notes.outputs.generate == 'true' }}");
     assert.equal(publication?.with?.target_commitish, '${{ github.sha }}');
     assert.equal(publication?.with?.fail_on_unmatched_files, true);
     assert.deepEqual(String(publication?.with?.files).trim().split('\n'), [

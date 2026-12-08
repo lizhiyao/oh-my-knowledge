@@ -205,10 +205,22 @@ jobs:
         set -euo pipefail
         tarball="$(node scripts/release/package.mjs verify "$RUNNER_TEMP/release-bundle")"
         printf 'tarball=%s\n' "$tarball" >> "$GITHUB_OUTPUT"
+    - name: Check existing release notes
+      id: notes
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        generate=$(gh api graphql -F owner='{owner}' -F repo='{repo}' -f tag="$GITHUB_REF_NAME" \
+          -f query='query($owner: String!, $repo: String!, $tag: String!) {
+            repository(owner: $owner, name: $repo) { release(tagName: $tag) { description } }
+          }' \
+          --jq 'if .data.repository == null then error("Release repository unavailable") else (.data.repository.release.description // "") == "" end')
+        printf 'generate=%s\n' "$generate" >> "$GITHUB_OUTPUT"
     - name: Create GitHub Release
       uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
       with:
-        generate_release_notes: true
+        generate_release_notes: ${{ steps.notes.outputs.generate == 'true' }}
         prerelease: ${{ needs.verify.outputs.github_prerelease }}
         target_commitish: ${{ github.sha }}
         fail_on_unmatched_files: true
