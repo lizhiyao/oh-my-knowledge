@@ -27,7 +27,7 @@ export function SkillChains({
             title={<Typography.Text strong code>{skillName}</Typography.Text>}
           >
             <Descriptions column={{ xs: 1, sm: 2 }} size="small">
-              <Descriptions.Item label={zh ? 'SKILL.md' : 'SKILL.md'}>
+              <Descriptions.Item label="SKILL.md">
                 {chain.definition.found
                   ? <Tag color="success">{zh ? '已找到' : 'Found'}</Tag>
                   : <Tag color="error">{zh ? '缺失' : 'Missing'}</Tag>}
