@@ -38,7 +38,6 @@ export abstract class BaseCommand extends Command {
       if (err instanceof CliExit) {
         if (err.code === 0) return;
         this.exit(err.code);
-        return;
       }
       throw err;
     }

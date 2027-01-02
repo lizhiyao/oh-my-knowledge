@@ -90,7 +90,7 @@ export async function runObserveInbox(
       printText(lang === 'zh' ? 'observe inbox 为空' : 'observe inbox is empty');
       return;
     }
-    printText(lang === 'zh' ? 'observe inbox by skill:' : 'observe inbox by skill:');
+    printText('observe inbox by skill:');
     for (const row of rows) {
       printText(`- ${row.skillName} invocations=${row.invocationCount} sessions=${row.sessionCount} processFindings=${row.observationCount} high=${row.highCount} medium=${row.mediumCount} low=${row.lowCount} noise=${row.noiseCount}${row.latestSeen ? ` latest=${row.latestSeen}` : ''}`);
     }
@@ -118,7 +118,7 @@ export async function runObserveInbox(
     printText(lang === 'zh' ? 'observe inbox 为空' : 'observe inbox is empty');
     return;
   }
-  printText(lang === 'zh' ? 'observe inbox:' : 'observe inbox:');
+  printText('observe inbox:');
   for (const item of items) {
     const evidence = item.evidence.query || item.evidence.path || item.evidence.assistantSnippet || item.evidence.outputSnippet || '';
     const artifactVersion = item.artifactVersion === 'unknown' ? '⚠ unknown' : item.artifactVersion;

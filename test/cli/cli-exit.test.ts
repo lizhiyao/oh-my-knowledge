@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { runCommand } from '../helpers/run-command.js';
+import { BaseCommand } from '../../src/cli/oclif/base-command.js';
 import { CliExit } from '../../src/cli/lib/cli-exit.js';
 import { runEvolve } from '../../src/cli/commands/evolve.js';
 import { parseJudgeModelsArgOrExit } from '../../src/cli/lib/parse-run-config/judge-models.js';
@@ -45,5 +47,31 @@ describe('CliExit dispatch', () => {
     }
     expect(caught).toBeInstanceOf(CliExit);
     expect((caught as CliExit).code).toBe(2);
+  });
+});
+
+describe('BaseCommand.runWithCliExit', () => {
+  function runWithError(error: Error) {
+    return runCommand(class ExitCommand extends BaseCommand {
+      async run() {
+        await this.parse(ExitCommand);
+        await this.runWithCliExit(async () => { throw error; });
+        this.log('returned');
+      }
+    }, []);
+  }
+
+  it('退出码 0 正常返回', async () => {
+    await expect(runWithError(new CliExit(0))).resolves.toMatchObject({ stdout: 'returned\n', stderr: '' });
+  });
+
+  it.each([1, 2])('通过 oclif 保留退出码 %i', async code => {
+    await expect(runWithError(new CliExit(code))).rejects.toMatchObject({ code, cause: { oclif: { exit: code } } });
+  });
+
+  it('原样抛出普通异常', async () => {
+    const error = new Error('unexpected failure');
+    const cause = await runWithError(error).then(() => undefined, (err: Error) => err.cause);
+    expect(cause).toBe(error);
   });
 });
